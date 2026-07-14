@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escala de Notas Marítimo</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --ink:#1a2233; --muted:#647089;
+    --line:#e3e8f2; --brand:#0b3d91; --brand2:#1565c0; --accent:#00a0b0;
+    --ok:#1b8f5a; --okbg:#e7f7ef; --bad:#c0392b; --badbg:#fdecea;
+    --shadow:0 8px 30px rgba(16,32,64,.08);
+  }
+  [data-theme="dark"]{
+    --bg:#0e1420; --panel:#161f2e; --ink:#e8edf6; --muted:#93a1ba;
+    --line:#26324a; --brand:#5b9bff; --brand2:#4f86ff; --accent:#22c6d6;
+    --ok:#3ddc97; --okbg:#12331f; --bad:#ff6b5e; --badbg:#3a1a17;
+    --shadow:0 8px 30px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    transition:background .3s,color .3s;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:24px 18px 60px}
+  header.top{
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+    color:#fff; border-radius:18px; padding:26px 28px; box-shadow:var(--shadow);
+    display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:16px}
+  .anchor{
+    width:54px; height:54px; border-radius:14px; background:rgba(255,255,255,.15);
+    display:grid; place-items:center; font-size:28px; flex:0 0 auto;
+  }
+  header.top h1{margin:0; font-size:24px; letter-spacing:.3px}
+  header.top p{margin:3px 0 0; opacity:.9; font-size:13px}
+  .theme-btn{
+    background:rgba(255,255,255,.16); color:#fff; border:0; border-radius:10px;
+    padding:9px 14px; cursor:pointer; font-size:13px; font-weight:600;
+  }
+  .theme-btn:hover{background:rgba(255,255,255,.28)}
+
+  .grid{display:grid; grid-template-columns:340px 1fr; gap:20px; margin-top:22px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:20px; box-shadow:var(--shadow);
+  }
+  .card h2{margin:0 0 14px; font-size:15px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted)}
+  label{display:block; font-size:13px; font-weight:600; margin:12px 0 5px}
+  label small{font-weight:400; color:var(--muted)}
+  input[type=number],select{
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+    background:var(--bg); color:var(--ink); font-size:14px; font-family:inherit;
+  }
+  input:focus,select:focus{outline:2px solid var(--brand2); outline-offset:1px}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .exig-badge{
+    display:inline-block; background:var(--accent); color:#fff; font-weight:700;
+    padding:2px 10px; border-radius:20px; font-size:12px; margin-left:6px;
+  }
+  .seg{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+  .seg button{
+    flex:1 1 auto; min-width:42px; padding:7px 6px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); border-radius:8px; cursor:pointer;
+    font-size:12px; font-weight:600; font-family:inherit;
+  }
+  .seg button.active{background:var(--brand2); color:#fff; border-color:var(--brand2)}
+  .switch{display:flex; align-items:center; gap:10px; margin-top:14px; font-size:13px; font-weight:600}
+  .switch input{width:auto}
+
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px}
+  .btn{
+    border:0; border-radius:10px; padding:10px 16px; cursor:pointer; font-size:13px;
+    font-weight:700; display:inline-flex; align-items:center; gap:7px;
+  }
+  .btn-pdf{background:var(--bad); color:#fff}
+  .btn-word{background:var(--brand2); color:#fff}
+  .btn-ghost{background:var(--bg); color:var(--ink); border:1px solid var(--line)}
+  .btn:hover{filter:brightness(1.08)}
+
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th,td{padding:9px 8px; text-align:center; border-bottom:1px solid var(--line)}
+  th{background:var(--bg); color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; position:sticky; top:0}
+  tbody td:first-child{font-weight:600}
+  .nota{font-weight:700}
+  .nota-ok{color:var(--ok)}
+  .nota-bad{color:var(--bad)}
+  tr.aprob-line td{border-bottom:2px dashed var(--accent)}
+  .nota-input{
+    width:64px; text-align:center; padding:5px; border:1px dashed var(--line);
+    border-radius:8px; background:transparent; color:inherit; font-weight:700; font-family:inherit;
+  }
+  .tag-ok{background:var(--okbg); color:var(--ok); border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700}
+  .tag-bad{background:var(--badbg); color:var(--bad); border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700}
+  .table-scroll{max-height:600px; overflow:auto; border:1px solid var(--line); border-radius:12px}
+  .summary{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; font-size:13px}
+  .summary .pill{background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px}
+  .summary b{color:var(--brand)}
+  .foot{margin-top:26px; text-align:center; color:var(--muted); font-size:12px}
+
+  /* Print / PDF */
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none; padding:0}
+    .no-print{display:none !important}
+    .grid{grid-template-columns:1fr}
+    .card{box-shadow:none; border:none; padding:0}
+    header.top{background:#0b3d91 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; border-radius:0}
+    .table-scroll{max-height:none; overflow:visible; border:none}
+    th{position:static}
+    .print-head{display:block !important}
+  }
+  .print-head{display:none; text-align:center; margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="anchor">⚓</div>
+      <div>
+        <h1>Escala de Notas Marítimo</h1>
+        <p>Instituto Marítimo de Valparaíso · Exigencia base 58%</p>
+      </div>
+    </div>
+    <button class="theme-btn no-print" id="themeBtn">🌙 Modo oscuro</button>
+  </header>
+
+  <div class="grid">
+    <!-- CONTROLES -->
+    <section class="card no-print">
+      <h2>Parámetros</h2>
+
+      <label>Puntaje máximo</label>
+      <input type="number" id="pmax" value="30" min="1" step="0.5">
+
+      <label>Exigencia <span class="exig-badge" id="exigBadge">58%</span></label>
+      <input type="number" id="exig" value="58" min="1" max="99" step="1">
+
+      <div class="row">
+        <div>
+          <label>Nota mínima</label>
+          <input type="number" id="nMin" value="1.0" step="0.1">
+        </div>
+        <div>
+          <label>Nota máxima</label>
+          <input type="number" id="nMax" value="7.0" step="0.1">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Nota aprobación</label>
+          <input type="number" id="nAprob" value="4.0" step="0.1">
+        </div>
+        <div>
+          <label>Decimales</label>
+          <select id="dec">
+            <option value="1" selected>1 decimal</option>
+            <option value="2">2 decimales</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Incremento <small>(paso entre filas)</small></label>
+      <select id="pasoSel">
+        <option value="0.01">0,01</option>
+        <option value="0.05">0,05</option>
+        <option value="0.1">0,1</option>
+        <option value="0.25">0,25</option>
+        <option value="0.5">0,5</option>
+        <option value="1" selected>1</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+
+      <label class="switch"><input type="checkbox" id="descOrder"> Orden descendente</label>
+
+      <button class="btn btn-ghost no-print" id="resetBtn" style="margin-top:18px;width:100%;justify-content:center">↺ Restablecer valores IMV (58%)</button>
+    </section>
+
+    <!-- TABLA -->
+    <section class="card">
+      <div class="print-head" id="printHead"></div>
+
+      <div class="toolbar no-print">
+        <button class="btn btn-pdf" id="pdfBtn">📄 Descargar PDF</button>
+        <button class="btn btn-word" id="wordBtn">📝 Descargar Word</button>
+        <button class="btn btn-ghost" id="resetNotas">↺ Recalcular notas</button>
+      </div>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="table-scroll">
+        <table id="tabla">
+          <thead>
+            <tr><th>Puntaje</th><th>%</th><th>Nota</th><th>Estado</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">Fórmula lineal de dos tramos (norma escolar chilena). Aproximación tradicional: se trunca la centésima y se redondea la décima cuando la centésima es ≥ 5.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let paso = 1;
+let manualNotas = {}; // puntaje -> nota editada manualmente
+
+/* ---------- Aproximación chilena: truncar centésima, luego redondear ---------- */
+function aproxChile(x, dec){
+  const t = Math.pow(10, dec+1);
+  const truncado = Math.trunc(x*t + 1e-9)/t;        // trunca a dec+1 decimales
+  const d = Math.pow(10, dec);
+  return Math.round(truncado*d)/d;                  // redondea (≥5 sube)
+}
+
+/* ---------- Fórmula chilena de dos tramos ---------- */
+function calcNota(p, cfg){
+  const paprob = cfg.pmax * (cfg.exig/100);
+  let nota;
+  if(p >= paprob){
+    nota = paprob === cfg.pmax ? cfg.nMax
+         : cfg.nAprob + (cfg.nMax - cfg.nAprob) * (p - paprob) / (cfg.pmax - paprob);
+  } else {
+    nota = paprob === 0 ? cfg.nAprob
+         : cfg.nMin + (cfg.nAprob - cfg.nMin) * p / paprob;
+  }
+  return nota;
+}
+function readCfg(){
+  return {
+    pmax:+$("pmax").value||1, exig:+$("exig").value||58,
+    nAprob:+$("nAprob").value||4, nMin:+$("nMin").value||1, nMax:+$("nMax").value||7,
+    dec:+$("dec").value||1, desc:$("descOrder").checked
+  };
+}
+const fmt = (v,dec)=> v.toFixed(dec).replace('.',',');
+const fmtP = p => (Number.isInteger(p)? p.toString() : p.toString().replace('.',','));
+
+function render(){
+  const cfg = readCfg();
+  $("exigBadge").textContent = cfg.exig + "%";
+  const paprob = cfg.pmax * (cfg.exig/100);
+
+  let ptos = [];
+  for(let p=0; p<=cfg.pmax+1e-9; p+=paso) ptos.push(+p.toFixed(2));
+  if(cfg.desc) ptos.reverse();
+
+  const tbody = $("tbody"); tbody.innerHTML = "";
+  ptos.forEach(p=>{
+    const notaCalc = aproxChile(calcNota(p, cfg), cfg.dec);
+    const nota = (manualNotas[p] !== undefined) ? manualNotas[p] : notaCalc;
+    const aprob = nota >= cfg.nAprob;
+    const pct = cfg.pmax? Math.round(p/cfg.pmax*100):0;
+    const isAprobLine = (p >= paprob) && (p - paprob < paso);
+
+    const tr = document.createElement("tr");
+    if(isAprobLine) tr.className = "aprob-line";
+    tr.innerHTML =
+      `<td>${fmtP(p)}</td>`+
+      `<td style="color:var(--muted)">${pct}%</td>`+
+      `<td><input class="nota-input ${aprob?'nota-ok':'nota-bad'}" value="${fmt(nota,cfg.dec)}" data-p="${p}"></td>`+
+      `<td>${aprob?'<span class="tag-ok">Aprobado</span>':'<span class="tag-bad">Reprobado</span>'}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll(".nota-input").forEach(inp=>{
+    inp.addEventListener("change",e=>{
+      const p = +e.target.dataset.p;
+      const v = parseFloat(e.target.value.replace(',','.'));
+      if(!isNaN(v)) manualNotas[p]=v;
+      render();
+    });
+  });
+
+  $("summary").innerHTML =
+    `<span class="pill">Puntaje de aprobación (${fmt(cfg.nAprob,1)}): <b>${fmt(paprob,1)} pts</b></span>`+
+    `<span class="pill">Exigencia: <b>${cfg.exig}%</b></span>`+
+    `<span class="pill">Rango notas: <b>${fmt(cfg.nMin,1)} – ${fmt(cfg.nMax,1)}</b></span>`;
+
+  buildPrintHead(cfg, paprob);
+  save();
+}
+
+function buildPrintHead(cfg, paprob){
+  $("printHead").innerHTML =
+    `<h2 style="margin:0;color:#0b3d91">Escala de Notas — Instituto Marítimo de Valparaíso</h2>`+
+    `<p style="margin:4px 0 0;color:#555;font-size:12px">Puntaje máximo: ${cfg.pmax} · Exigencia: ${cfg.exig}% · Aprobación: ${fmt(cfg.nAprob,1)} con ${fmt(paprob,1)} pts</p>`;
+}
+
+/* ---------- Selector de incremento ---------- */
+$("pasoSel").addEventListener("change",e=>{ paso=+e.target.value; render(); });
+
+/* ---------- Exportar Word (.doc) ---------- */
+function exportWord(){
+  const cfg = readCfg();
+  const paprob = cfg.pmax*(cfg.exig/100);
+  const rows = [...document.querySelectorAll("#tbody tr")].map(tr=>{
+    const c = tr.querySelectorAll("td");
+    const nota = tr.querySelector(".nota-input").value;
+    return `<tr><td>${c[0].textContent}</td><td>${c[1].textContent}</td><td>${nota}</td><td>${c[3].textContent}</td></tr>`;
+  }).join("");
+  const html =
+    `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>`+
+    `<head><meta charset='utf-8'><style>
+      body{font-family:Calibri,Arial}
+      h1{color:#0b3d91;font-size:18pt;margin:0}
+      p{color:#444;margin:3px 0}
+      table{border-collapse:collapse;width:100%;margin-top:12px;font-size:11pt}
+      th,td{border:1px solid #9bb;padding:5px;text-align:center}
+      th{background:#0b3d91;color:#fff}
+    </style></head><body>`+
+    `<h1>Escala de Notas — Instituto Marítimo de Valparaíso</h1>`+
+    `<p>Puntaje máximo: ${cfg.pmax} &nbsp;·&nbsp; Exigencia: ${cfg.exig}% &nbsp;·&nbsp; Nota de aprobación: ${fmt(cfg.nAprob,1)} (${fmt(paprob,1)} pts)</p>`+
+    `<table><thead><tr><th>Puntaje</th><th>%</th><th>Nota</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table>`+
+    `</body></html>`;
+  const blob = new Blob(['﻿'+html], {type:'application/msword'});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `escala-notas-maritimo-${cfg.exig}pct.doc`;
+  a.click();
+}
+
+/* ---------- Persistencia ---------- */
+const ids = ["pmax","exig","nAprob","dec","nMin","nMax","descOrder"];
+function save(){
+  const d={}; ids.forEach(id=>{const el=$(id); d[id]=el.type==="checkbox"?el.checked:el.value;});
+  d.paso = paso; d.manual = manualNotas;
+  try{localStorage.setItem("escalaMaritimo", JSON.stringify(d));}catch(e){}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem("escalaMaritimo")||"null");
+    if(d){
+      ids.forEach(id=>{const el=$(id); if(d[id]===undefined)return; el.type==="checkbox"?el.checked=d[id]:el.value=d[id];});
+      if(d.paso!==undefined){ paso=d.paso; $("pasoSel").value=String(paso); }
+      manualNotas = d.manual||{};
+    }
+  }catch(e){}
+  if(localStorage.getItem("escalaTheme")==="dark") setTheme(true);
+}
+function setTheme(dark){
+  document.documentElement.setAttribute("data-theme", dark?"dark":"light");
+  $("themeBtn").textContent = dark?"☀️ Modo claro":"🌙 Modo oscuro";
+  try{localStorage.setItem("escalaTheme", dark?"dark":"light");}catch(e){}
+}
+
+/* ---------- Eventos ---------- */
+ids.forEach(id=>$(id).addEventListener("input",render));
+$("pdfBtn").addEventListener("click",()=>window.print());
+$("wordBtn").addEventListener("click",exportWord);
+$("resetNotas").addEventListener("click",()=>{manualNotas={};render();});
+$("themeBtn").addEventListener("click",()=>{
+  setTheme(document.documentElement.getAttribute("data-theme")!=="dark");
+});
+$("resetBtn").addEventListener("click",()=>{
+  $("pmax").value=30;$("exig").value=58;$("nAprob").value="4.0";
+  $("nMin").value="1.0";$("nMax").value="7.0";$("dec").value=1;
+  $("descOrder").checked=false; paso=1; $("pasoSel").value="1"; manualNotas={};
+  render();
+});
+
+load();
+render();
+</script>
+</body>
+</html>
